@@ -131,6 +131,41 @@ namespace MoviesAPI.Controllers
             return Ok(result);
         }
 
+        // GET /api/movies/{id}/reviews
+        // Just the reviews of one movie: every published review (drafts are never returned), newest
+        // first, each with the creator's name. An empty array when the movie has none; 404 when no
+        // movie has that id.
+        [HttpGet("{id:int}/reviews")]
+        public async Task<ActionResult<IEnumerable<Review>>> GetMovieReviews(int id)
+        {
+            var movieExists = await _db.ExecuteScalarAsync<bool>(
+                "SELECT CASE WHEN EXISTS (SELECT 1 FROM Movies WHERE Id = @Id) THEN 1 ELSE 0 END", new { Id = id });
+            if (!movieExists)
+            {
+                return NotFound();
+            }
+
+            var sql = @"SELECT r.Id, r.MovieId, r.Rating, r.Text, r.CreatedAt, r.PublishedAt,
+                       COALESCE(u.Name, r.CriticName) AS Name
+                FROM Reviews r
+                LEFT JOIN UserSnapshot u ON u.UserId = r.CreatedBy
+                WHERE r.MovieId = @Id AND r.IsPublished = 1
+                ORDER BY r.PublishedAt DESC, r.Id DESC";
+
+            // <Table 1, Table 2, Output>: the review columns, then the creator block starting at Name.
+            var reviews = await _db.QueryAsync<Review, User, Review>(
+                sql,
+                (review, user) =>
+                {
+                    review.User = user;
+                    return review;
+                },
+                new { Id = id },
+                splitOn: "Name");
+
+            return Ok(reviews);
+        }
+
         // Same order as the admin app's MoviePosterResolver: uploaded file first, then the external
         // PosterUrl. Blob uploads are already absolute URLs; wwwroot uploads are relative.
         private string? ResolvePoster(Movie movie)

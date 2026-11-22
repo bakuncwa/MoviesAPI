@@ -28,6 +28,7 @@ The API has no login and never returns draft reviews, emails or Auth0 user ids.
 | --- | --- | --- |
 | GET | `/api/movies` | `200` with an array of movies (no `reviews` field) |
 | GET | `/api/movies/{id}` | `200` with one movie and its `reviews` array (empty when it has none), or `404` |
+| GET | `/api/movies/{id}/reviews` | `200` with just that movie's published reviews (newest first, each with `user.name`), `[]` when it has none, or `404` |
 | GET | `/api/usersnapshots` | Development only (`404` elsewhere): every `UserSnapshot` row, for checking requirement 15 locally |
 | GET | `/openapi/v1.json` | Development only: OpenAPI document |
 
@@ -111,6 +112,7 @@ Open the `bruno/` folder in Bruno, pick the **Local** or **Azure** environment (
 - **Movies / Get all movies**: 200, an array, and each movie has a title, genre and audience rating.
 - **Movies / Get movie by id**: 200, the requested movie, and `reviews.length` equal to `reviewCount`. Each review is published and has a creator name.
 - **Movies / Get movie by unknown id**: 404.
+- **Movies / Get movie reviews**: 200, an array of the movie's published reviews, each with a creator name.
 - **UserSnapshots / Get all user snapshots**: 200, with each row's name and email (Development only).
 
 ## Deployment (Azure)
