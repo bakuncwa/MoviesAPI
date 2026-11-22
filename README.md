@@ -1,7 +1,7 @@
 # Reelbox API: Movies Public API (ASP.NET Core Web API)
 
 **Live API:** [reelbox-api-0350f5.azurewebsites.net/api/movies](https://reelbox-api-0350f5.azurewebsites.net/api/movies)\
-**Live admin app:** [reelbox-admin-0350f5.azurewebsites.net](https://reelbox-admin-0350f5.azurewebsites.net)
+**Live Reelbox Studio (admin + critic portal):** [reelbox-studio-0350f5.azurewebsites.net](https://reelbox-studio-0350f5.azurewebsites.net)
 
 **Course:** INET2005 - Web Application Programming I\
 **Instructor:** Michael Trumbull, Nova Scotia Community College\
@@ -9,7 +9,7 @@
 
 ## Project Description
 
-**Reelbox** is a Letterboxd-style movie logging and review site. **Reelbox Admin** ([MoviesAdmin](https://github.com/bakuncwa/MoviesAdmin)) is its back office, an ASP.NET Core MVC app where administrators manage movie data and critics draft and publish reviews. **Reelbox API** (this repository, project name `MoviesAPI`) is the public, read-only face of the same data. It's an ASP.NET Core Web API (controllers) that reads the MoviesAdmin database with Dapper and serves movies and their published reviews as JSON to the React public site (Sprint 4).
+**Reelbox** is a Letterboxd-style movie logging and review site. **Reelbox Studio** ([MoviesAdmin](https://github.com/bakuncwa/MoviesAdmin)) is its back office, an ASP.NET Core MVC staff portal where administrators manage movie data and critics draft and publish reviews. **Reelbox API** (this repository, project name `MoviesAPI`) is the public, read-only face of the same data. It's an ASP.NET Core Web API (controllers) that reads the MoviesAdmin database with Dapper and serves movies and their published reviews as JSON to the React public site (Sprint 4).
 
 The API has no login and never returns draft reviews, emails or Auth0 user ids.
 
@@ -120,7 +120,7 @@ Open the `bruno/` folder in Bruno, pick the **Local** or **Azure** environment (
 | Resource group | `rg-reelbox` |
 | App Service plan | `reelbox-plan` (Linux, F1) |
 | API web app | `reelbox-api-0350f5` |
-| Admin web app | `reelbox-admin-0350f5` |
+| Studio (admin + critic) web app | `reelbox-studio-0350f5` |
 | SQL | `reelbox-sql-0350f5-mex` / `MoviesAdmin` |
 | Poster storage | `reelboxposters0350f5` (`posters` container) |
 
