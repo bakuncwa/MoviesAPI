@@ -2,8 +2,9 @@ using System.Text.Json.Serialization;
 
 namespace MoviesAPI.DTOs
 {
-    // One movie as GET /api/movies returns it, read from the MoviesAdmin database (Movies table plus
-    // its lookups, trailer and published review stats).
+    // One movie as GET /api/movies and GET /api/movies/{id} return it, read from the MoviesAdmin
+    // database (Movies table plus its lookups, trailer, published review stats and, by id only, the
+    // published reviews themselves).
     public class Movie
     {
         public int Id { get; set; }
@@ -33,5 +34,10 @@ namespace MoviesAPI.DTOs
         // Optional on a movie, so null when not set.
         public Director? Director { get; set; }
         public Studio? Studio { get; set; }
+
+        // Published reviews, newest first. Only GET /api/movies/{id} fills this in; GET /api/movies
+        // leaves it null, so it is left out of that response.
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public List<Review>? Reviews { get; set; }
     }
 }

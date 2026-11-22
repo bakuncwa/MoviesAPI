@@ -1,0 +1,6 @@
+name: Azure
+variables:
+  - name: baseUrl
+    value: https://reelbox-api-0350f5.azurewebsites.net
+  - name: movieId
+    value: "1"

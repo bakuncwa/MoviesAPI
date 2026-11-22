@@ -1,0 +1,6 @@
+name: Local
+variables:
+  - name: baseUrl
+    value: https://localhost:7017
+  - name: movieId
+    value: "3017"
