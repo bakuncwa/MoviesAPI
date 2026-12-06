@@ -1,7 +1,6 @@
 namespace MoviesAPI.DTOs
 {
-    // One row of the admin app's UserSnapshot table: an Auth0 user's name, email and roles, added
-    // or updated by the admin app each time that user logs in.
+    // Auth0 user snapshot, updated on each login
     public class UserSnapshot
     {
         public int Id { get; set; }

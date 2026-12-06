@@ -1,6 +1,6 @@
 namespace MoviesAPI.DTOs
 {
-    // "PG-13" style rating with its description ("Parents Strongly Cautioned").
+    // Rating name + description
     public class AudienceRating
     {
         public int Id { get; set; }

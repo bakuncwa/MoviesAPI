@@ -1,7 +1,6 @@
 namespace MoviesAPI.DTOs
 {
-    // The public part of a review creator's UserSnapshot row: only the display name, never the
-    // email or Auth0 id.
+    // Public creator info: display name only
     public class User
     {
         public string Name { get; set; } = string.Empty;

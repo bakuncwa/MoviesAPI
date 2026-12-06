@@ -5,8 +5,7 @@ using MoviesAPI.DTOs;
 
 namespace MoviesAPI.Controllers
 {
-    // The admin app's UserSnapshot table, read with Dapper. Development only: it lists every user's
-    // email, so outside Development it returns 404 until the API has authentication.
+    // UserSnapshot table; Development only (exposes emails)
     [Route("api/[controller]")]
     [ApiController]
     public class UserSnapshotsController : ControllerBase

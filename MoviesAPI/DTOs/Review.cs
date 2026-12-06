@@ -1,21 +1,21 @@
 namespace MoviesAPI.DTOs
 {
-    // One published critic review, as GET /api/movies/{id} returns it inside its movie.
+    // Published critic review
     public class Review
     {
         public int Id { get; set; }
         public int MovieId { get; set; }
 
-        // 0 to 5 in half steps (e.g. 3.5).
+        // 0-5, half steps
         public decimal Rating { get; set; }
 
-        // Review body. The admin app sanitizes this rich-text HTML before saving it.
+        // Sanitized rich-text HTML
         public string Text { get; set; } = string.Empty;
 
         public DateTime CreatedAt { get; set; }
         public DateTime? PublishedAt { get; set; }
 
-        // The critic who wrote it, from the admin app's UserSnapshot table.
+        // Critic, from UserSnapshot
         public User? User { get; set; }
     }
 }

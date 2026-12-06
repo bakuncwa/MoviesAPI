@@ -5,8 +5,7 @@ using MoviesAPI.DTOs;
 
 namespace MoviesAPI.Controllers
 {
-    // Read-only movie data for the public site, queried straight from the MoviesAdmin database with
-    // Dapper (plain SQL mapped onto the DTOs) instead of Entity Framework.
+    // Read-only movie data via Dapper, MoviesAdmin database
     [Route("api/[controller]")]
     [ApiController]
     public class MoviesController : ControllerBase
@@ -17,15 +16,11 @@ namespace MoviesAPI.Controllers
         public MoviesController(IDbConnection db, IConfiguration configuration)
         {
             _db = db;
-            // Posters uploaded to the admin app's wwwroot are stored as relative paths
-            // ("images/movies/x.jpg"), so they need the admin app's address in front.
+            // Base for relative wwwroot poster paths
             _adminBaseUrl = configuration["AdminApp:BaseUrl"]?.TrimEnd('/');
         }
 
-        // Movie columns plus its lookups, trailer and published review stats. Each SELECT block after
-        // the first starts with an Id column; Dapper splits the row there (splitOn) and maps each block
-        // onto its own DTO. Director and Studio are LEFT JOINs, so their blocks come back null when the
-        // movie has none.
+        // Movie + lookups, trailer, review stats; Dapper splitOn per block, Director/Studio nullable
         private const string MovieColumns = @"m.Id, m.Title, m.Synopsis, m.ReleaseDate, m.RuntimeMinutes,
                        m.PosterImagePath, m.PosterUrl,
                        t.YouTubeUrl AS TrailerUrl,
@@ -57,7 +52,6 @@ namespace MoviesAPI.Controllers
                 {MovieJoins}
                 ORDER BY m.ReleaseDate DESC, m.Title";
 
-            // <Table 1, Table 2, ..., Output>
             var movies = await _db.QueryAsync<Movie, Genre, AudienceRating, Director, Studio, Movie>(
                 sql,
                 (movie, genre, audienceRating, director, studio) =>
@@ -74,16 +68,11 @@ namespace MoviesAPI.Controllers
             return Ok(movies);
         }
 
-        // GET /api/movies/{id}
-        // One movie with its published reviews (drafts are never returned), each with the name of the
-        // critic who wrote it. 404 when no movie has that id.
+        // GET /api/movies/{id}: movie + published reviews; 404 if missing
         [HttpGet("{id:int}")]
         public async Task<ActionResult<Movie>> GetMovieById(int id)
         {
-            // One row per published review, or a single row with NULL review columns when the movie
-            // has none. IsPublished is in the JOIN (not the WHERE) so a movie without published
-            // reviews still comes back. The review block starts at r.Id; the creator block at Name,
-            // which falls back to the name saved on the review if the critic has no UserSnapshot row.
+            // One row per published review; IsPublished in JOIN keeps review-less movies
             var sql = $@"SELECT {MovieColumns},
                        r.Id, r.MovieId, r.Rating, r.Text, r.CreatedAt, r.PublishedAt,
                        COALESCE(u.Name, r.CriticName) AS Name
@@ -95,8 +84,7 @@ namespace MoviesAPI.Controllers
 
             Movie? result = null;
 
-            // The movie columns repeat on every row, so the movie is built from the first row only and
-            // each row adds its review.
+            // Movie from first row, reviews from each row
             await _db.QueryAsync<Movie, Genre, AudienceRating, Director, Studio, Review, User, Movie>(
                 sql,
                 (movie, genre, audienceRating, director, studio, review, user) =>
@@ -131,10 +119,7 @@ namespace MoviesAPI.Controllers
             return Ok(result);
         }
 
-        // GET /api/movies/{id}/reviews
-        // Just the reviews of one movie: every published review (drafts are never returned), newest
-        // first, each with the creator's name. An empty array when the movie has none; 404 when no
-        // movie has that id.
+        // GET /api/movies/{id}/reviews: published reviews, newest first; 404 if missing
         [HttpGet("{id:int}/reviews")]
         public async Task<ActionResult<IEnumerable<Review>>> GetMovieReviews(int id)
         {
@@ -152,7 +137,6 @@ namespace MoviesAPI.Controllers
                 WHERE r.MovieId = @Id AND r.IsPublished = 1
                 ORDER BY r.PublishedAt DESC, r.Id DESC";
 
-            // <Table 1, Table 2, Output>: the review columns, then the creator block starting at Name.
             var reviews = await _db.QueryAsync<Review, User, Review>(
                 sql,
                 (review, user) =>
@@ -166,8 +150,7 @@ namespace MoviesAPI.Controllers
             return Ok(reviews);
         }
 
-        // Same order as the admin app's MoviePosterResolver: uploaded file first, then the external
-        // PosterUrl. Blob uploads are already absolute URLs; wwwroot uploads are relative.
+        // Uploaded file, else external PosterUrl
         private string? ResolvePoster(Movie movie)
         {
             if (!string.IsNullOrWhiteSpace(movie.PosterImagePath))
