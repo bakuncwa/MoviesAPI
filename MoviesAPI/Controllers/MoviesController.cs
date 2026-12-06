@@ -73,9 +73,11 @@ namespace MoviesAPI.Controllers
         public async Task<ActionResult<Movie>> GetMovieById(int id)
         {
             // One row per published review; IsPublished in JOIN keeps review-less movies
+            // Critic name: snapshot, else saved name; never an email
             var sql = $@"SELECT {MovieColumns},
                        r.Id, r.MovieId, r.Rating, r.Text, r.CreatedAt, r.PublishedAt,
-                       COALESCE(u.Name, r.CriticName) AS Name
+                       COALESCE(CASE WHEN u.Name NOT LIKE '%@%' THEN u.Name END,
+                                CASE WHEN r.CriticName NOT LIKE '%@%' THEN r.CriticName END) AS Name
                 {MovieJoins}
                 LEFT JOIN Reviews r ON r.MovieId = m.Id AND r.IsPublished = 1
                 LEFT JOIN UserSnapshot u ON u.UserId = r.CreatedBy
@@ -131,7 +133,8 @@ namespace MoviesAPI.Controllers
             }
 
             var sql = @"SELECT r.Id, r.MovieId, r.Rating, r.Text, r.CreatedAt, r.PublishedAt,
-                       COALESCE(u.Name, r.CriticName) AS Name
+                       COALESCE(CASE WHEN u.Name NOT LIKE '%@%' THEN u.Name END,
+                                CASE WHEN r.CriticName NOT LIKE '%@%' THEN r.CriticName END) AS Name
                 FROM Reviews r
                 LEFT JOIN UserSnapshot u ON u.UserId = r.CreatedBy
                 WHERE r.MovieId = @Id AND r.IsPublished = 1
